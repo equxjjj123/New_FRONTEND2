@@ -12,7 +12,7 @@ const propertyRoutes = require("./src/routes/properties");
 const houseRoutes = require("./src/routes/house.routes");
 const filterRoutes=require("./src/routes/filter");
 const app = express();
-
+app.use(express.urlencoded({ extended: true }));
 
 app.use(express.json());
 

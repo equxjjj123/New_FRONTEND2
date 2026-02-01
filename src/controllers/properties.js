@@ -1,30 +1,6 @@
 const { User, Property } = require("../models/schema1");
 const House = Property;
 
-const properties = async (req, res) => {
-  try {
-    console.log(req.body);
-    const house = new Property({
-      ...req.body,                 // property data from client
-      BrokerId: req.user.uniqueid,
-      brokername :req.user.username
-    });
-    console.log(house);
-    await house.save();
-
-    res.status(201).json({
-      message: "Property added successfully",
-      data: house
-    });
-
-  } 
-  catch (error) {
-    res.status(500).json({
-      error: error.message
-    });
-  }
-};
-
 
 const getdatabyid = async (req, res) => {
   try {
@@ -185,6 +161,23 @@ const deletebyid = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       message: error.message
+    });
+  }
+};
+const properties = async (req, res) => {
+  try {
+    console.log(req.body);   // text fields
+    console.log(req.files);   // uploaded image
+
+    return res.status(200).json({
+      success: true,
+      message: "File received successfully"
+    });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({
+      success: false,
+      message: "Server error"
     });
   }
 };
