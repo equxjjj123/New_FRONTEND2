@@ -130,7 +130,7 @@ const houseSchema = new mongoose.Schema(
       required: true
     },
   image_url:{
-    type:String
+    type:[String]
   },
     BrokerId: {
       type: String,

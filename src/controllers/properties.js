@@ -1,5 +1,7 @@
 const { User, Property } = require("../models/schema1");
 const House = Property;
+const cloudinary = require("../utils/cloudinary");
+const fs = require("fs");
 
 
 const getdatabyid = async (req, res) => {
@@ -164,23 +166,49 @@ const deletebyid = async (req, res) => {
     });
   }
 };
+const cloudinary = require("../utils/cloudinary");
+const fs = require("fs");
+
 const properties = async (req, res) => {
   try {
-    console.log(req.body);   // text fields
-    console.log(req.files);   // uploaded image
+    // 1️⃣ Upload images to Cloudinary
+    const imageUrls = [];
 
-    return res.status(200).json({
-      success: true,
-      message: "File received successfully"
+    for (const file of req.files) {
+      const result = await cloudinary.uploader.upload(file.path, {
+        folder: "properties"
+      });
+
+      imageUrls.push(result.secure_url);
+
+      // delete local file after upload
+      fs.unlinkSync(file.path);
+    }
+
+    // 2️⃣ Save property with image URLs
+    const house = new Property({
+      ...req.body,
+      photos: imageUrls,          // array of Cloudinary URLs
+      BrokerId: req.user.uniqueid,
+      brokername: req.user.username
     });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({
+
+    await house.save();
+
+    res.status(201).json({
+      success: true,
+      message: "Property added successfully",
+      data: house
+    });
+
+  } catch (error) {
+    res.status(500).json({
       success: false,
-      message: "Server error"
+      message: error.message
     });
   }
 };
+
 
 module.exports = {
   properties,
